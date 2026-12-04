@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Special+Elite&display=swap" rel="stylesheet">
+    
+    <style>
+        /* BASE & THEMES */
+
+        body {
+            background-color: #000000;
+            overflow-x: hidden;
+            font-family: monospace; 
+            transition: background-color 1.5s ease;
+        }
+        body.theme-aesthetic {
+            background-color: #e8e0d5;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.06'/%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2V6h4V4H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z' fill='%239c9281' fill-opacity='0.15'/%3E%3C/g%3E%3C/svg%3E");
+            background-attachment: fixed;
+            box-shadow: inset 0 0 200px rgba(139, 115, 85, 0.2); 
+            font-family: 'Special Elite', cursive;
+        }
+
+        .handwriting { font-family: 'Caveat', cursive; }
+        .serif-cutout { font-family: 'Playfair Display', serif; }
+
+        /* SCRAPBOOK ELEMENTS */
+        .polaroid {
+            background: white; padding: 8px 8px 30px 8px;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease; position: relative;
+        }
+        .polaroid:hover { transform: scale(1.02) !important; z-index: 40 !important; }
+        .polaroid img, .polaroid video { width: 100%; height: 100%; object-fit: cover; }
+        .paper-cutout { background: #fdfbf7; border: 1px solid #d1c7b3; box-shadow: 3px 3px 8px rgba(0,0,0,0.1); }
+        .tape { background-color: rgba(255, 255, 255, 0.4); box-shadow: 0 1px 3px rgba(0,0,0,0.2); backdrop-filter: blur(2px); position: absolute; }
+
+        /* CINEMATIC ANIMATIONS */
+        @keyframes intenseLight {
+            0% { opacity: 0; background: rgba(255, 255, 255, 0); backdrop-filter: blur(0px); }
+            15% { opacity: 1; background: rgba(255, 253, 240, 1); backdrop-filter: blur(20px); box-shadow: inset 0 0 150px 80px #fef08a; }
+            80% { opacity: 1; background: rgba(255, 253, 240, 0.95); backdrop-filter: blur(10px); }
+            100% { opacity: 0; background: rgba(255, 255, 255, 0); backdrop-filter: blur(0px); visibility: hidden; }
+        }
+        .animate-flash { animation: intenseLight 5s ease-in-out forwards; }
+
+        @keyframes bloomSunflower {
+            0% { transform: scale(0) rotate(-45deg); opacity: 0; filter: drop-shadow(0 0 0px #facc15); }
+            30% { transform: scale(1.2) rotate(10deg); opacity: 1; filter: drop-shadow(0 0 40px #fef08a); }
+            70% { transform: scale(1) rotate(0deg); opacity: 1; filter: drop-shadow(0 0 20px #facc15); }
+            100% { transform: scale(1.1) rotate(5deg); opacity: 0; filter: drop-shadow(0 0 0px #facc15); }
+        }
+        .sunflower-bloom { opacity: 0; transform-origin: center; }
+        .animate-bloom { animation: bloomSunflower 4.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+
+        @keyframes fallingHeart {
+            0% { transform: translateY(-10vh) rotate(0deg) scale(0.5); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(110vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+        .heart-particle { position: fixed; color: #be123c; animation: fallingHeart linear forwards; z-index: 10; pointer-events: none; text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+
+        .delay-0 { animation-delay: 0.1s; } .delay-1 { animation-delay: 0.3s; }
+        .delay-2 { animation-delay: 0.5s; } .delay-3 { animation-delay: 0.7s; }
+        .delay-4 { animation-delay: 0.9s; } .delay-5 { animation-delay: 1.1s; }
+        .photo-placeholder {
+            width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            background: repeating-linear-gradient(45deg, #f5f0e8, #f5f0e8 10px, #ede5d8 10px, #ede5d8 20px);
+            color: #8b7d6b; font-family: 'Caveat', cursive; font-size: 1.5rem; text-align: center; padding: 1rem;
+        }
+        .photo-placeholder small { font-family: monospace; font-size: 0.7rem; opacity: 0.8; word-break: break-all; }
+        .fixed-corner { position: fixed; width: 300px; opacity: 0.15; pointer-events: none; z-index: 0; transition: opacity 2s ease; }
+    </style>
+</head>
+<body class="w-full h-full" id="main-body">
+
+    <svg width="0" height="0" class="hidden">
+        <defs>
+            <g id="master-sunflower" transform="translate(50,50)">
+                <path d="M0 -15 C 15 -50, -15 -50, 0 -15" fill="#facc15" stroke="#ca8a04" stroke-width="0.5" transform="rotate(0)" />
+                <path d="M0 -15 C 15 -50, -15 -50, 0 -15" fill="#facc15" stroke="#ca8a04" stroke-width="0.5" transform="rotate(30)" />
+                <path d="M0 -15 C 15 -50, -15 -50, 0 -15" fill="#facc15" stroke="#ca8a04" stroke-width="0.5" transform="rotate(60)" />
+                <path d="M0 -15 C 15 -50, -15 -50, 0 -15" fill="#facc15" stroke="#ca8a04" stroke-width="0.5" transform="rotate(90)" />
+                <path d="M0 -15 C 15 -50, -15 -50, 0 -15" fill="#facc15" stroke="#ca8a04" stroke-width="0.5" transform="rotate(120)" />
+                <path d="M0 -15 C 15 -50, -15 -50, 0 -15" fill="#facc15" stroke="#ca8a04" stroke-width="0.5" transform="rotate(150)" />
+                <path d="M0 -15 C 15 -50, -15 -50, 0 -15" fill="#facc15" stroke="#ca8a04" stroke-width="0.5" transform="rotate(180)" />
+                <path d="M0 -15 C 15 -50, -15 -50, 0 -15" fill="#facc15" stroke="#ca8a04" stroke-width="0.5" transform="rotate(210)" />
+                <path d="M0 -15 C 15 -50, -15 -50, 0 -15" fill="#facc15" stroke="#ca8a04" stroke-width="0.5" transform="rotate(240)" />
+                <path d="M0 -15 C 15 -50, -15 -50, 0 -15" fill="#facc15" stroke="#ca8a04" stroke-width="0.5" transform="rotate(270)" />
+                <path d="M0 -15 C 15 -50, -15 -50, 0 -15" fill="#facc15" stroke="#ca8a04" stroke-width="0.5" transform="rotate(300)" />
+                <path d="M0 -15 C 15 -50, -15 -50, 0 -15" fill="#facc15" stroke="#ca8a04" stroke-width="0.5" transform="rotate(330)" />
+                <circle cx="0" cy="0" r="16" fill="#422006" />
+                <circle cx="0" cy="0" r="12" fill="#713f12" stroke="#271104" stroke-width="1.5" stroke-dasharray="2,2"/>
+                <circle cx="0" cy="0" r="6" fill="#422006" />
+            </g>
+        </defs>
+    </svg>
+
+    <div id="magic-overlay" class="fixed inset-0 z-50 pointer-events-none opacity-0 flex items-center justify-center overflow-hidden">
+        <svg class="sunflower-bloom delay-0 absolute top-10 left-10 w-48 h-48 md:w-80 md:h-80" viewBox="0 0 100 100"><use href="#master-sunflower" /></svg>
+        <svg class="sunflower-bloom delay-1 absolute bottom-10 right-10 w-64 h-64 md:w-96 md:h-96" viewBox="0 0 100 100"><use href="#master-sunflower" /></svg>
+        <svg class="sunflower-bloom delay-2 absolute top-1/3 right-1/4 w-32 h-32 md:w-56 md:h-56" viewBox="0 0 100 100"><use href="#master-sunflower" /></svg>
+        <svg class="sunflower-bloom delay-3 absolute bottom-1/4 left-1/4 w-72 h-72 md:w-[450px] md:h-[450px]" viewBox="0 0 100 100"><use href="#master-sunflower" /></svg>
+        <svg class="sunflower-bloom delay-4 absolute -top-20 right-0 w-56 h-56 md:w-80 md:h-80" viewBox="0 0 100 100"><use href="#master-sunflower" /></svg>
+        <svg class="sunflower-bloom delay-5 absolute -bottom-20 left-0 w-80 h-80 md:w-[500px] md:h-[500px]" viewBox="0 0 100 100"><use href="#master-sunflower" /></svg>
+        <svg class="sunflower-bloom delay-2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] md:w-[800px] md:h-[800px]" viewBox="0 0 100 100"><use href="#master-sunflower" /></svg>
+    </div>
+
+    <div id="hearts-container" class="fixed inset-0 pointer-events-none overflow-hidden hidden z-30"></div>
+
+    <!-- 1. OPENING SCREEN -->
+    <section id="void-section" class="h-screen w-full flex flex-col items-center justify-center px-6 text-center text-zinc-400 transition-opacity duration-700">
+        <div class="max-w-xl space-y-6">
+            <p id="intro-chapter" class="text-sm tracking-widest uppercase"></p>
+            <h1 id="intro-heading" class="text-3xl md:text-5xl text-zinc-300 font-bold"></h1>
+            <p id="intro-body" class="text-zinc-500 leading-relaxed"></p>
+        </div>
+        <button id="unlock-btn" class="mt-16 px-8 py-3 border border-zinc-300 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-800 transition-all duration-300 tracking-widest uppercase text-sm z-10 cursor-pointer"></button>
+    </section>
+
+    <div id="aesthetic-world" class="hidden opacity-0 transition-opacity duration-[1500ms] w-full pb-20 relative">
+
+        <svg class="fixed-corner top-0 left-0 -translate-x-1/4 -translate-y-1/4" viewBox="0 0 100 100" fill="none" stroke="#78716c" stroke-width="1.5">
+            <path d="M10 90 Q 50 50 90 10 M10 90 Q 30 70 20 40 M10 90 Q 60 80 80 50 M40 60 Q 60 40 70 20 M30 70 Q 20 50 10 30" />
+            <circle cx="90" cy="10" r="3" fill="#78716c" />
+            <circle cx="80" cy="50" r="2" fill="#78716c" />
+            <circle cx="20" cy="40" r="2" fill="#78716c" />
+        </svg>
+        <svg class="fixed-corner bottom-0 right-0 translate-x-1/4 translate-y-1/4 rotate-180" viewBox="0 0 100 100" fill="none" stroke="#78716c" stroke-width="1.5">
+            <path d="M10 90 Q 50 50 90 10 M10 90 Q 30 70 20 40 M10 90 Q 60 80 80 50 M40 60 Q 60 40 70 20 M30 70 Q 20 50 10 30" />
+            <circle cx="90" cy="10" r="3" fill="#78716c" />
+            <circle cx="80" cy="50" r="2" fill="#78716c" />
+        </svg>
+
+        <!-- 2. SCRAPBOOK COLLAGE (built from config.collage) -->
+        <main id="collage" class="w-full max-w-4xl mx-auto px-4 sm:px-8 pt-20 relative z-20 flex flex-col items-center space-y-[-20px] md:space-y-[-40px]">
+            <div class="absolute top-10 right-4 text-red-800 text-4xl md:text-6xl rotate-12 handwriting font-bold z-0 opacity-80">♥</div>
+        </main>
+
+        <!-- 3. SPECIAL MOMENT CARD -->
+        <div id="special-moment" class="w-full max-w-4xl mx-auto px-4 flex justify-center relative z-40">
+            <div class="polaroid w-80 h-auto md:w-[600px] md:h-auto rotate-1 mt-20 shadow-2xl border-b-[16px] border-[#0c0c0c] bg-[#0c0c0c] pb-6">
+                <div class="tape w-32 h-8 -top-4 left-1/2 -translate-x-1/2 -rotate-1"></div>
+                <div id="special-image" class="w-full h-[300px] md:h-[500px] opacity-90 border border-gray-800"></div>
+                <div class="mt-6 flex flex-col items-center">
+                    <p id="special-caption" class="handwriting text-3xl md:text-4xl text-gray-200 text-center"></p>
+                    <p id="special-date" class="text-xs tracking-[0.3em] uppercase text-gray-500 font-sans mt-2"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. LETTER -->
+        <section class="w-full max-w-2xl mx-auto px-4 mt-32 relative z-40">
+            <div class="bg-[#fdfbf7] p-8 md:p-12 shadow-2xl -rotate-1 relative border border-gray-200" style="background-image: repeating-linear-gradient(transparent, transparent 27px, #94a3b8 27px, #94a3b8 28px); background-position: 0 1.2rem;">
+                <div class="tape w-32 h-8 -top-4 left-1/2 -translate-x-1/2 rotate-1"></div>
+                <h1 id="letter-greeting" class="handwriting text-4xl md:text-5xl text-gray-900 mb-6 pt-4"></h1>
+                <div id="letter-body" class="handwriting text-xl md:text-2xl text-gray-800 leading-relaxed md:leading-loose space-y-4"></div>
+                <div class="mt-12 text-right">
+                    <p id="letter-signoff" class="handwriting text-3xl md:text-4xl text-gray-900"></p>
+                    <p id="letter-signature" class="handwriting text-4xl md:text-5xl text-red-800 mt-1 font-bold"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. GIFTS -->
+        <section class="w-full max-w-4xl mx-auto px-4 mt-32 mb-20 relative z-40 flex flex-col items-center">
+            <h2 id="gifts-heading" class="handwriting text-5xl md:text-6xl text-gray-800 mb-12 text-center drop-shadow-sm"></h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 w-full place-items-center">
+                <div class="polaroid w-72 h-[400px] md:w-80 md:h-[450px] -rotate-3 hover:rotate-0 flex flex-col items-center justify-center bg-[#fdfbf7] text-center border-b-[12px] border-red-800 shadow-xl cursor-pointer" id="mirror-gift">
+                    <div class="tape w-24 h-6 -top-3 left-1/2 -translate-x-1/2 rotate-1"></div>
+                    <div id="mirror-text" class="px-6 space-y-4 pointer-events-none">
+                        <svg class="w-16 h-16 mx-auto text-red-700" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                        <p id="mirror-prompt" class="serif-cutout text-lg text-gray-800 font-semibold"></p>
+                        <p id="mirror-button" class="text-xs uppercase tracking-widest text-red-700 mt-4 border border-red-700 px-4 py-2 rounded-full"></p>
+                    </div>
+                    <video id="camera-stream" autoplay playsinline class="hidden w-full h-full object-cover rounded-sm border border-gray-200"></video>
+                </div>
+
+                <div id="flowers-gift" class="polaroid w-72 h-[400px] md:w-80 md:h-[450px] rotate-2 shadow-xl border-b-[12px] border-green-800">
+                    <div class="tape w-20 h-6 -top-3 left-1/2 -translate-x-1/2 -rotate-2"></div>
+                    <div id="flowers-image" class="h-4/5 w-full bg-gray-100 mb-2 overflow-hidden border border-gray-200"></div>
+                    <p id="flowers-caption" class="handwriting text-3xl text-center text-gray-800 mt-3"></p>
+                </div>
+
+                <div class="polaroid w-72 h-64 md:w-80 md:h-72 rotate-[4deg] shadow-lg md:col-span-2 mt-6 flex flex-col items-center justify-center p-6 bg-[#fdfbf7] cursor-pointer border border-gray-300" id="reasons-gift">
+                    <div class="tape w-24 h-6 -top-3 left-1/2 -translate-x-1/2 rotate-1"></div>
+                    <p id="reasons-title" class="text-sm tracking-widest uppercase text-gray-500 mb-4 border-b pb-2 pointer-events-none"></p>
+                    <p id="reason-text" class="handwriting text-3xl text-gray-800 text-center leading-snug px-4 transition-opacity duration-300 pointer-events-none"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. PRESS-AND-HOLD FINALE -->
+        <section class="w-full max-w-2xl mx-auto px-4 mt-20 mb-32 relative z-40 flex flex-col items-center text-center">
+
+            <div id="fingerprint-container" class="relative flex flex-col items-center">
+                <p class="handwriting text-3xl md:text-4xl text-gray-800 mb-8 px-4">
+                    <span id="finale-prompt"></span><br>
+                    <span id="finale-hold-label" class="text-sm font-sans tracking-widest uppercase text-red-700 mt-4 block"></span>
+                </p>
+
+                <div id="fingerprint-btn" class="w-24 h-24 text-gray-400 transition-all duration-300 cursor-pointer select-none" style="-webkit-touch-callout: none; -webkit-user-select: none;">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full drop-shadow-md">
+                        <path d="M17.81 4.47c-.08 0-.16-.02-.23-.06C15.66 3.42 14 3 12.01 3c-1.98 0-3.86.47-5.57 1.41-.24.13-.54.04-.68-.2-.13-.24-.04-.55.2-.68C7.88 2.47 9.92 2 12.01 2c2.14 0 3.96.46 6.04 1.54.25.13.34.43.21.67-.09.18-.26.26-.45.26zM3.5 9.72c-.1 0-.2-.03-.29-.09-.23-.16-.28-.47-.12-.7.99-1.4 2.25-2.5 3.75-3.27C9.98 4.04 10.97 3.8 12 3.8c1.03 0 2.02.24 3.16.86 1.5.77 2.76 1.87 3.75 3.27.16.23.11.54-.12.7-.23.16-.54.11-.7-.12-.89-1.25-2.02-2.24-3.36-2.93C13.73 5.04 12.87 4.8 12 4.8c-.87 0-1.73.24-2.73.78-1.34.69-2.47 1.68-3.36 2.93-.11.15-.28.24-.45.24-.05-.01-.11-.01-.16-.03z"/>
+                        <path d="M12 22c-.28 0-.5-.22-.5-.5v-4.63c0-.98-.62-1.85-1.55-2.16l-1.07-.36c-1.11-.37-1.88-1.41-1.88-2.58v-1.12c0-1.93 1.57-3.5 3.5-3.5h3c1.93 0 3.5 1.57 3.5 3.5v1.12c0 1.17-.77 2.21-1.88 2.58l-1.07.36c-.93.31-1.55 1.18-1.55 2.16V21.5c0 .28-.22.5-.5.5z"/>
+                    </svg>
+                </div>
+
+                <div class="absolute top-[100px] w-32 h-32 rounded-full border-4 border-transparent border-t-red-600 opacity-0 transform -rotate-90 pointer-events-none transition-all duration-[3000ms] ease-linear" id="progress-ring"></div>
+            </div>
+
+            <div id="unlocked-future" class="hidden w-full flex-col items-center mt-12 opacity-0 transition-opacity duration-1000">
+
+                <div class="polaroid w-full md:w-full bg-[#fdfbf7] p-8 md:p-12 shadow-xl border border-gray-200 rotate-1 flex flex-col items-center mb-12">
+                    <div class="tape w-24 h-6 -top-3 left-1/2 -translate-x-1/2 -rotate-2"></div>
+                    <p id="counter-label" class="text-xs tracking-widest uppercase text-red-800 font-bold mb-6 border-b border-red-200 pb-2"></p>
+
+                    <div class="grid grid-cols-3 md:grid-cols-6 gap-4 md:gap-8 text-center w-full">
+                        <div class="flex flex-col"><span id="t-years" class="handwriting text-4xl md:text-6xl text-gray-900">0</span><span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-500">Years</span></div>
+                        <div class="flex flex-col"><span id="t-months" class="handwriting text-4xl md:text-6xl text-gray-900">0</span><span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-500">Months</span></div>
+                        <div class="flex flex-col"><span id="t-days" class="handwriting text-4xl md:text-6xl text-gray-900">0</span><span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-500">Days</span></div>
+                        <div class="flex flex-col"><span id="t-hours" class="handwriting text-4xl md:text-6xl text-gray-900">0</span><span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-500">Hours</span></div>
+                        <div class="flex flex-col"><span id="t-minutes" class="handwriting text-4xl md:text-6xl text-gray-900">0</span><span class="text-[10px] md:text-xs uppercase tracking-widest text-gray-500">Mins</span></div>
+                        <div class="flex flex-col"><span id="t-seconds" class="handwriting text-4xl md:text-6xl text-red-700 font-bold">0</span><span class="text-[10px] md:text-xs uppercase tracking-widest text-red-700">Secs</span></div>
+                    </div>
+                </div>
+
+                <div class="bg-[#fdfbf7] p-8 md:p-12 border border-red-200 shadow-2xl rounded-sm w-full -rotate-1 relative">
+                    <div class="tape w-32 h-8 -top-4 left-1/2 -translate-x-1/2 rotate-1"></div>
+                    <p id="finale-heading" class="handwriting text-4xl md:text-5xl text-red-800 mb-6"></p>
+                    <p id="finale-message" class="serif-cutout text-xl md:text-2xl text-gray-800 leading-relaxed"></p>
+                </div>
+            </div>
+
+        </section>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
